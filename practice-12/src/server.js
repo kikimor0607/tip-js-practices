@@ -15,7 +15,11 @@ async function shutdown(signal) {
 try {
   const config = readConfig();
   pool = createPool(config.connectionString);
-  const store = createPostgresStore(pool);
+  // Отладка: только текст SQL с плейсхолдерами и массив параметров, без строки подключения.
+  const logSql = config.debugSql
+    ? query => console.log('[SQL]', query.text, '\n[SQL] Параметры:', query.values)
+    : null;
+  const store = createPostgresStore(pool, { logSql });
   await store.ping();
   server = createApp({ store, enableDebugReset: config.enableDebugReset }).listen(
     config.port,
@@ -23,6 +27,7 @@ try {
     () => {
       console.log(`API ПР12: http://127.0.0.1:${config.port}/api`);
       console.log('Хранилище: PostgreSQL. Остановка: Ctrl+C.');
+      if (config.debugSql) console.log('Отладка SQL включена (DEBUG_SQL=true).');
     },
   );
   server.on('error', error => {

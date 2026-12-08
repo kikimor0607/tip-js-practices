@@ -58,6 +58,8 @@
 
 `kr4-sql-log.mjs` (для КР4) печатает SQL для `{ completed: false }`: `WHERE completed = $1`, параметры `[ false ]`.
 
+**Отладочный вывод SQL.** При `DEBUG_SQL=true` сервер печатает в свою консоль текст запроса, собранного `buildListTasksQuery` / `buildUpdateTaskQuery`, и массив параметров (строку подключения и пароль — нет). По умолчанию выключено (`DEBUG_SQL=false` в `.env.example`). Хранилище получает функцию логирования зависимостью: `createPostgresStore(pool, { logSql })`, поэтому тесты не меняются. Проверка: `DEBUG_SQL=true npm start`, затем `GET /api/tasks?completed=false` → в консоли сервера `[SQL] … WHERE completed = $1 … ORDER BY id` и `[SQL] Параметры: [ false ]`, ответ — задачи `[4, 7, 13, 19, 22, 28, 34]`.
+
 ## Запуск
 
 База `tip_tasks` подготовлена в ПР11 (`sql/01_schema.sql`, `sql/02_seed.sql`), повторно схема не применялась. Перед изменениями: 3 категории, 12 задач.

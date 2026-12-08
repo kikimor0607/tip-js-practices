@@ -24,7 +24,8 @@ const seedTasks = [
   [34, 'Провести рефакторинг клиента', false, 'high', 2],
 ];
 
-export function createPostgresStore(pool) {
+// logSql — необязательная функция отладки: получает { text, values } собранного запроса.
+export function createPostgresStore(pool, { logSql = null } = {}) {
   if (!pool || typeof pool.query !== 'function') throw new TypeError('Требуется пул PostgreSQL.');
 
   return {
@@ -40,6 +41,7 @@ export function createPostgresStore(pool) {
 
     async listTasks(filters = noFilters) {
       const query = buildListTasksQuery(filters);
+      logSql?.(query);
       const result = await pool.query(query);
       return result.rows;
     },
@@ -62,7 +64,9 @@ export function createPostgresStore(pool) {
     },
 
     async updateTask(id, changes) {
-      const result = await pool.query(buildUpdateTaskQuery(id, changes));
+      const query = buildUpdateTaskQuery(id, changes);
+      logSql?.(query);
+      const result = await pool.query(query);
       // Пустой RETURNING: запись удалили между проверкой маршрута и UPDATE.
       return result.rows[0] ?? null;
     },
